@@ -4,13 +4,73 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>Fork · Decision workspace</title>
+  <script>
+    const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+    function applyTheme() {
+      document.documentElement.dataset.theme =
+        localStorage.getItem("fork-theme") || (systemTheme.matches ? "dark" : "light");
+    }
+    applyTheme();
+  </script>
   <style>
+    :root {
+      color-scheme: light;
+      --paper: white;
+      --ink: #202a40;
+      --border: #dfe3ed;
+      --muted: #657087;
+      --subtle: #f1f3f8;
+      --accent: #4755d8;
+      --dots: #d9dfeb;
+      --canvas: #f8f9fd;
+      --root: #202d49;
+      --branch: #bec8df;
+      --blue: #5265df;
+      --blue-bg: #edf0ff;
+      --green: #148971;
+      --green-bg: #e1f7ef;
+      --gold: #b66a12;
+      --gold-bg: #fff2db;
+      --purple: #9157be;
+      --purple-bg: #f4eafa;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #192334;
+      --ink: #eef2ff;
+      --border: #354157;
+      --muted: #a9b7cd;
+      --subtle: #101827;
+      --accent: #a7b3ff;
+      --dots: #2c384d;
+      --canvas: #0e1521;
+      --root: #2b3f66;
+      --branch: #50617b;
+      --blue: #96aaff;
+      --blue-bg: #28375e;
+      --green: #55dfbe;
+      --green-bg: #143d39;
+      --gold: #ffbf68;
+      --gold-bg: #45331e;
+      --purple: #d6acff;
+      --purple-bg: #39294d;
+    }
+    body, dialog { background: var(--paper); }
+    #theme { padding: 8px; }
+    #theme svg { width: 19px; height: 19px; }
+    [data-theme="dark"] .moon, [data-theme="light"] .sun { display: none; }
+    [data-theme="dark"] .root { outline: 1px solid #506da0; }
+    [data-theme="dark"] dialog::backdrop { background: #030712aa; }
+    @media (max-width: 410px) {
+      header .logo, #share svg { display: none; }
+      #maps { min-width: 0; }
+    }
     * {
       box-sizing: border-box;
     }
     body {
       margin: 0;
-      color: #202a40;
+      color: var(--ink);
       font:
         14px -apple-system,
         BlinkMacSystemFont,
@@ -30,12 +90,12 @@
     header,
     nav {
       padding: 0 24px;
-      border-bottom: 1px solid #e4e7ef;
+      border-bottom: 1px solid var(--border);
       height: 72px;
     }
     nav {
       height: 61px;
-      background: white;
+      background: var(--paper);
     }
     button,
     input,
@@ -43,10 +103,10 @@
     select {
       font: inherit;
       color: inherit;
-      border: 1px solid #dfe3ed;
+      border: 1px solid var(--border);
       border-radius: 9px;
       padding: 10px;
-      background: white;
+      background: var(--paper);
     }
     button {
       cursor: pointer;
@@ -82,25 +142,25 @@
     }
     .muted,
     small {
-      color: #707b90;
+      color: var(--muted);
       font-size: 13px;
     }
     .tabs,
     footer {
       padding: 4px;
       border-radius: 12px;
-      background: #f1f3f8;
+      background: var(--subtle);
     }
     .tabs button {
       background: transparent;
       border: 0;
-      color: #657087;
+      color: var(--muted);
       padding: 8px 15px;
     }
     .tabs .on {
-      background: white;
+      background: var(--paper);
       box-shadow: 0 1px 4px #17224321;
-      color: #3445ce;
+      color: var(--accent);
     }
     main {
       display: flex;
@@ -111,8 +171,8 @@
       flex: 1;
       overflow: hidden;
       background:
-        radial-gradient(#d9dfeb 0.95px, transparent 1px) 0 0/19px 19px,
-        #f8f9fd;
+        radial-gradient(var(--dots) 0.95px, transparent 1px) 0 0/19px 19px,
+        var(--canvas);
       touch-action: none;
       cursor: grab;
     }
@@ -120,7 +180,7 @@
       width: 295px;
       padding: 23px;
       overflow: auto;
-      border-left: 1px solid #e2e6ef;
+      border-left: 1px solid var(--border);
     }
     h2 {
       font-size: 18px;
@@ -128,15 +188,15 @@
     }
     p {
       line-height: 1.55;
-      color: #69758a;
+      color: var(--muted);
     }
     hr {
       border: 0;
-      border-top: 1px solid #e6e9f1;
+      border-top: 1px solid var(--border);
       margin: 24px 0;
     }
     input[type="range"] {
-      accent-color: #515ee7;
+      accent-color: var(--accent);
       width: 100%;
       margin: 13px 0 20px;
       padding: 0;
@@ -180,7 +240,7 @@
       text-overflow: ellipsis;
     }
     .root {
-      background: #202d49;
+      background: var(--root);
       color: white;
       width: 211px;
       height: 148px;
@@ -209,7 +269,7 @@
     .leaf {
       width: 190px;
       height: 68px;
-      border: 1px solid #dce2ec;
+      border: 1px solid var(--border);
       border-left: 4px solid var(--c);
       font-weight: 500;
       line-height: 1.4;
@@ -222,7 +282,7 @@
       right: -13px;
       top: 55px;
       border-radius: 50%;
-      background: white;
+      background: var(--paper);
       border: 1px solid var(--c);
       color: var(--c);
       padding: 3px;
@@ -235,9 +295,9 @@
       position: absolute;
       bottom: 22px;
       left: 22px;
-      background: white;
+      background: var(--paper);
       box-shadow: 0 2px 10px #23345d18;
-      border: 1px solid #e1e5ee;
+      border: 1px solid var(--border);
       gap: 3px;
     }
     dialog {
@@ -276,7 +336,7 @@
     td,
     th {
       padding: 17px;
-      border-bottom: 1px solid #e6e9f1;
+      border-bottom: 1px solid var(--border);
       min-width: 145px;
       vertical-align: top;
     }
@@ -303,7 +363,7 @@
         display: none;
         position: absolute;
         right: 0;
-        background: white;
+        background: var(--paper);
         height: calc(100dvh - 133px);
         z-index: 5;
       }
@@ -394,7 +454,7 @@
         top: -21px;
         height: calc(50% + 21px);
         width: 14px;
-        border: solid #bec8df;
+        border: solid var(--branch);
         border-width: 0 0 2px 2px;
         border-radius: 0 0 0 8px;
       }
@@ -410,7 +470,7 @@
         left: -16px;
         height: 100%;
         top: 50%;
-        border-left: 2px solid #bec8df;
+        border-left: 2px solid var(--branch);
       }
       .option:last-child:after {
         display: none;
@@ -423,7 +483,12 @@
     ><select id="maps" aria-label="Your maps"></select
     ><button id="newMap" title="New map">+</button><span class="grow"></span
     ><small class="wide" id="saved">Saved locally</small
-    ><button id="share" class="primary">Share</button>
+    ><button id="theme" aria-label="Dark mode">
+      <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true">
+        <path class="moon" d="M21 14A9 9 0 0 1 10 3a9.1 9.1 0 1 0 11 11Z"/>
+        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+      </svg>
+    </button><button id="share" class="primary">Share</button>
   </header>
   <nav>
     <div class="tabs">

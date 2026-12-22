@@ -37,10 +37,10 @@ for (let [id, k] of Object.entries({
 $("brand").style =
   "background:#4856df;color:white;padding:8px;border-radius:11px;display:flex";
 const colors = [
-  ["#5265df", "#edf0ff"],
-  ["#148971", "#e1f7ef"],
-  ["#b66a12", "#fff2db"],
-  ["#9157be", "#f4eafa"],
+  ["var(--blue)", "var(--blue-bg)"],
+  ["var(--green)", "var(--green-bg)"],
+  ["var(--gold)", "var(--gold-bg)"],
+  ["var(--purple)", "var(--purple-bg)"],
 ];
 const sample = {
   name: "Career crossroads",
@@ -269,13 +269,13 @@ function render(reset = false) {
   $("panel").innerHTML =
     '<div class="row">' +
     icon("sliders") +
-    '<h2>Priorities</h2><span class="grow"></span><button class="plain" id="editP" style="color:#4755d8">Edit</button></div><p>Adjust how much each factor matters to you.</p><br>' +
+    '<h2>Priorities</h2><span class="grow"></span><button class="plain" id="editP" style="color:var(--accent)">Edit</button></div><p>Adjust how much each factor matters to you.</p><br>' +
     m.p
       .map(
         (p, i) =>
           '<div class="row"><b class="grow">' +
           esc(p) +
-          '</b><b style="color:#4755d8" id="w' +
+          '</b><b style="color:var(--accent)" id="w' +
           i +
           '">' +
           m.w[i] +
@@ -322,7 +322,7 @@ function rank() {
             esc(o.n) +
             "</span><b>" +
             score(o) +
-            '</b></div><div style="background:#eef0f6;border-radius:9px"><i style="width:' +
+            '</b></div><div style="background:var(--subtle);border-radius:9px"><i style="width:' +
             score(o) * 10 +
             "%;background:" +
             colors[i % 4][0] +
@@ -591,3 +591,18 @@ canvas.onclick = (e) => {
 };
 window.onresize = fit;
 render(true);
+
+const themeButton = $("theme");
+function syncTheme() {
+  applyTheme();
+  const dark = document.documentElement.dataset.theme === "dark";
+  themeButton.setAttribute("aria-pressed", String(dark));
+  themeButton.title = dark ? "Switch to light mode" : "Switch to dark mode";
+}
+themeButton.onclick = () => {
+  const dark = document.documentElement.dataset.theme === "dark";
+  localStorage.setItem("fork-theme", dark ? "light" : "dark");
+  syncTheme();
+};
+systemTheme.addEventListener("change", syncTheme);
+syncTheme();
