@@ -35,12 +35,12 @@ for (let [id, k] of Object.entries({
 }))
   $(id).insertAdjacentHTML("afterbegin", icon(k));
 $("brand").style =
-  "background:#4856df;color:white;padding:8px;border-radius:11px;display:flex";
+  "color:white;padding:8px;border-radius:11px;display:flex";
 const colors = [
   ["var(--blue)", "var(--blue-bg)"],
-  ["var(--green)", "var(--green-bg)"],
-  ["var(--gold)", "var(--gold-bg)"],
-  ["var(--purple)", "var(--purple-bg)"],
+  ["var(--indigo)", "var(--indigo-bg)"],
+  ["var(--violet)", "var(--violet-bg)"],
+  ["var(--orchid)", "var(--orchid-bg)"],
 ];
 const sample = {
   name: "Career crossroads",
