@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Fork · Decision workspace</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #202a40;
+      font:
+        14px -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    }
+    header,
+    nav,
+    footer,
+    .row,
+    button,
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    nav {
+      padding: 0 24px;
+      border-bottom: 1px solid #e4e7ef;
+      height: 72px;
+    }
+    nav {
+      height: 61px;
+      background: white;
+    }
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #dfe3ed;
+      border-radius: 9px;
+      padding: 10px;
+      background: white;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 550;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    button:hover {
+      filter: brightness(0.96);
+    }
+    button:disabled {
+      opacity: 0.4;
+    }
+    svg {
+      flex-shrink: 0;
+    }
+    .primary,
+    .active {
+      background: #4856df;
+      color: white;
+      border-color: transparent;
+    }
+    .logo {
+      font-size: 25px;
+      letter-spacing: -1px;
+    }
+    .grow {
+      flex: 1;
+    }
+    .plain {
+      border: 0;
+      padding: 7px;
+    }
+    .muted,
+    small {
+      color: #707b90;
+      font-size: 13px;
+    }
+    .tabs,
+    footer {
+      padding: 4px;
+      border-radius: 12px;
+      background: #f1f3f8;
+    }
+    .tabs button {
+      background: transparent;
+      border: 0;
+      color: #657087;
+      padding: 8px 15px;
+    }
+    .tabs .on {
+      background: white;
+      box-shadow: 0 1px 4px #17224321;
+      color: #3445ce;
+    }
+    main {
+      display: flex;
+      height: calc(100dvh - 133px);
+    }
+    section {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background:
+        radial-gradient(#d9dfeb 0.95px, transparent 1px) 0 0/19px 19px,
+        #f8f9fd;
+      touch-action: none;
+      cursor: grab;
+    }
+    aside {
+      width: 295px;
+      padding: 23px;
+      overflow: auto;
+      border-left: 1px solid #e2e6ef;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+    p {
+      line-height: 1.55;
+      color: #69758a;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #e6e9f1;
+      margin: 24px 0;
+    }
+    input[type="range"] {
+      accent-color: #515ee7;
+      width: 100%;
+      margin: 13px 0 20px;
+      padding: 0;
+    }
+    #world {
+      position: absolute;
+      transform-origin: 0 0;
+    }
+    #lines {
+      position: absolute;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .node {
+      position: absolute;
+      display: block;
+      text-align: left;
+      white-space: normal;
+      width: 224px;
+      height: 138px;
+      padding: 16px;
+      border: 1.5px solid var(--c);
+      border-radius: 15px;
+      box-shadow: 0 5px 15px #24365d0c;
+      cursor: move;
+      user-select: none;
+    }
+    .node strong {
+      display: block;
+      font-size: 17px;
+      letter-spacing: -0.4px;
+      margin: 10px 0 7px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .node small {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .root {
+      background: #202d49;
+      color: white;
+      width: 211px;
+      height: 148px;
+      border: none;
+    }
+    .root strong {
+      font-size: 21px;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+    }
+    .badge,
+    .score {
+      color: var(--c);
+      background: var(--bg);
+      border-radius: 9px;
+      padding: 7px;
+      display: inline-flex;
+    }
+    .score {
+      font-size: 14px;
+      align-items: center;
+      gap: 4px;
+    }
+    .leaf {
+      width: 190px;
+      height: 68px;
+      border: 1px solid #dce2ec;
+      border-left: 4px solid var(--c);
+      font-weight: 500;
+      line-height: 1.4;
+      overflow: hidden;
+      padding: 11px 14px;
+      overflow-wrap: anywhere;
+    }
+    .add {
+      position: absolute;
+      right: -13px;
+      top: 55px;
+      border-radius: 50%;
+      background: white;
+      border: 1px solid var(--c);
+      color: var(--c);
+      padding: 3px;
+      width: 26px;
+      height: 26px;
+      text-align: center;
+      font-size: 17px;
+    }
+    footer {
+      position: absolute;
+      bottom: 22px;
+      left: 22px;
+      background: white;
+      box-shadow: 0 2px 10px #23345d18;
+      border: 1px solid #e1e5ee;
+      gap: 3px;
+    }
+    dialog {
+      border: 0;
+      border-radius: 18px;
+      color: inherit;
+      width: min(450px, 94vw);
+      padding: 25px;
+      box-shadow: 0 20px 70px #16234132;
+    }
+    dialog::backdrop {
+      background: #19253c55;
+    }
+    label {
+      display: block;
+      margin: 16px 0 6px;
+    }
+    dialog input,
+    textarea,
+    select {
+      width: 100%;
+    }
+    textarea {
+      height: 85px;
+    }
+    #compare {
+      overflow: auto;
+      flex: 1;
+      padding: 28px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      text-align: left;
+    }
+    td,
+    th {
+      padding: 17px;
+      border-bottom: 1px solid #e6e9f1;
+      min-width: 145px;
+      vertical-align: top;
+    }
+    i {
+      display: block;
+      height: 6px;
+      border-radius: 8px;
+      margin-top: 9px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #maps {
+      width: auto;
+      max-width: 27vw;
+      font-weight: 600;
+      border: none;
+    }
+    #panelToggle {
+      display: none;
+    }
+    @media (max-width: 900px) {
+      aside {
+        display: none;
+        position: absolute;
+        right: 0;
+        background: white;
+        height: calc(100dvh - 133px);
+        z-index: 5;
+      }
+      aside.open,
+      #panelToggle {
+        display: block;
+      }
+      .wide {
+        display: none;
+      }
+      header,
+      nav {
+        padding: 0 10px;
+        gap: 4px;
+      }
+      .tabs button {
+        padding: 8px;
+      }
+      .logo {
+        font-size: 20px;
+      }
+      button {
+        padding: 8px;
+        gap: 5px;
+      }
+      #maps {
+        max-width: 30vw;
+      }
+    }
+    @media (max-width: 600px) {
+      nav .tabs svg {
+        display: none;
+      }
+      nav {
+        font-size: 12px;
+        padding: 0 6px;
+      }
+      #maps {
+        font-size: 12px;
+      }
+      section {
+        overflow: auto;
+        touch-action: pan-y;
+        padding: 18px 14px;
+      }
+      #world {
+        position: relative;
+        transform: none !important;
+      }
+      #lines,
+      footer {
+        display: none;
+      }
+      .node {
+        position: relative;
+        left: auto !important;
+        top: auto !important;
+        width: calc(100% - 18px);
+        height: auto;
+        min-height: 65px;
+        margin: 0 0 10px 15px;
+        cursor: pointer;
+      }
+      .option {
+        margin-top: 20px;
+      }
+      .root {
+        margin: 0;
+        width: 100%;
+      }
+      .leaf {
+        margin-left: 38px;
+        width: calc(100% - 41px);
+        min-height: 45px;
+      }
+      .add {
+        top: 42px;
+        width: 30px;
+        height: 30px;
+      }
+      .node strong {
+        white-space: normal;
+      }
+      .node:before {
+        content: "";
+        position: absolute;
+        left: -16px;
+        top: -21px;
+        height: calc(50% + 21px);
+        width: 14px;
+        border: solid #bec8df;
+        border-width: 0 0 2px 2px;
+        border-radius: 0 0 0 8px;
+      }
+      .root:before {
+        display: none;
+      }
+      .leaf {
+        overflow: visible;
+      }
+      .option:after {
+        content: "";
+        position: absolute;
+        left: -16px;
+        height: 100%;
+        top: 50%;
+        border-left: 2px solid #bec8df;
+      }
+      .option:last-child:after {
+        display: none;
+      }
+    }
+  </style>
+  <header>
+    <span id="brand"></span><b class="logo">Fork</b
+    ><span class="muted wide">　 / </span
+    ><select id="maps" aria-label="Your maps"></select
+    ><button id="newMap" title="New map">+</button><span class="grow"></span
+    ><small class="wide" id="saved">Saved locally</small
+    ><button id="share" class="primary">Share</button>
+  </header>
+  <nav>
+    <div class="tabs">
+      <button id="map" class="on">Map</button
+      ><button id="compareBtn">Compare</button>
+    </div>
+    <span class="grow"></span
+    ><button class="plain" id="undo" title="Undo"></button
+    ><button id="panelToggle" title="Priorities"></button
+    ><button id="addOption" class="primary">+ Option</button>
+  </nav>
+  <main>
+    <section id="canvas">
+      <div id="world"></div>
+      <footer>
+        <button class="plain" id="minus">−</button><span id="zoom"></span
+        ><button class="plain" id="plus">+</button
+        ><button class="plain" id="fit" title="Fit map"></button>
+      </footer>
+    </section>
+    <div id="compare" hidden></div>
+    <aside id="panel"></aside>
+  </main>
+  <dialog id="box"></dialog>
+  <script src="app.js"></script>
+</html>
