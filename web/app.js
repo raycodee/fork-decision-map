@@ -34,8 +34,7 @@ for (let [id, k] of Object.entries({
   share: "share",
 }))
   $(id).insertAdjacentHTML("afterbegin", icon(k));
-$("brand").style =
-  "color:white;padding:8px;border-radius:11px;display:flex";
+$("brand").style = "color:white;padding:8px;border-radius:11px;display:flex";
 const colors = [
   ["var(--blue)", "var(--blue-bg)"],
   ["var(--indigo)", "var(--indigo-bg)"],
@@ -92,8 +91,11 @@ function mark() {
   $("undo").disabled = false;
 }
 function score(o) {
-  let t = m.w.reduce((a, b) => a + b, 0);
-  return t ? (o.r.reduce((a, b, i) => a + b * m.w[i], 0) / t).toFixed(1) : "—";
+  const weights = sharedWeights(m);
+  let t = weights.reduce((a, b) => a + b, 0);
+  return t
+    ? (o.r.reduce((a, b, i) => a + b * weights[i], 0) / t).toFixed(1)
+    : "—";
 }
 function transform() {
   $("world").style.transform =
@@ -229,11 +231,16 @@ function draw() {
   $("compare").innerHTML =
     "<h2>" +
     esc(m.q) +
-    "</h2><br><table>" +
+    "</h2>" +
+    jobSummary() +
+    "<table>" +
     [
       ["Option", ...m.o.map((o) => o.n)],
       ["Weighted score", ...m.o.map((o) => score(o) + " / 10")],
-      ...m.p.map((p, i) => [p + " · " + m.w[i], ...m.o.map((o) => o.r[i])]),
+      ...m.p.map((p, i) => [
+        p + " · " + m.w[i],
+        ...m.o.map((o) => o.r[i] ?? "Unknown"),
+      ]),
       ["Outcomes", ...m.o.map((o) => o.l.map((l) => l.n).join(" • "))],
     ]
       .map(
@@ -257,7 +264,9 @@ function draw() {
           "</tr>",
       )
       .join("") +
-    "</table>";
+    "</table>" +
+    evidenceTable();
+  if ($("askJobs")) $("askJobs").onclick = chatJobs;
   save();
 }
 function render(reset = false) {
@@ -312,7 +321,7 @@ function render(reset = false) {
   if (reset) fit();
 }
 function rank() {
-  $("rank").innerHTML = m.w.some(Boolean)
+  $("rank").innerHTML = sharedWeights(m).some(Boolean)
     ? m.o
         .map((o, i) => ({ o, i }))
         .sort((a, b) => score(b.o) - score(a.o))
@@ -329,7 +338,7 @@ function rank() {
             '"></i></div></div>',
         )
         .join("")
-    : "<p>Increase at least one weight.</p>";
+    : "<p>No shared weighted ratings yet.</p>";
 }
 function field(label, v = "", type = "text") {
   return (
@@ -406,12 +415,19 @@ function edit(id, add = false) {
     o ? "Edit option" : "Add option",
     field("Option", o?.n) +
       field("Details", o?.d).replace("required", "") +
-      "<p>Rate each priority from 0 to 10. Higher is better.</p>" +
-      m.p.map((p, k) => field(p, o?.r[k] ?? 5, "number")).join(""),
+      "<p>Rate each priority from 0 to 10. Higher is better. Leave unknown ratings blank.</p>" +
+      m.p
+        .map((p, k) =>
+          field(p, o ? (o.r[k] ?? "") : 5, "number").replace("required", ""),
+        )
+        .join(""),
     ([n, d, ...r]) => {
       mark();
-      let a = { n, d, r: r.map(Number) };
-      if (o) Object.assign(o, a);
+      let a = { n, d, r: r.map((v) => (v === "" ? null : Number(v))) };
+      if (o) {
+        if(Array.isArray(o.sources))o.sources=a.r.map((v,i)=>v===o.r[i]?o.sources[i]:"Manual");
+        Object.assign(o, a);
+      }
       else m.o.push({ ...a, l: [] });
       render(!o);
     },
@@ -430,7 +446,12 @@ function priorities() {
       mark();
       m.p = ids.map((i) => v[i]);
       m.w = ids.map((i) => m.w[i] ?? 20);
-      m.o.forEach((o) => (o.r = ids.map((i) => o.r[i] ?? 5)));
+      m.o.forEach((o) => {
+        o.r = ids.map((i) => o.r[i] ?? null);
+        if (Array.isArray(o.sources))o.sources=ids.map(i=>o.sources[i]||"");
+        if (Array.isArray(o.evidence))
+          o.evidence = ids.map((i) => o.evidence[i] || "");
+      });
       render();
     },
   );
@@ -506,7 +527,7 @@ $("share").onclick = () => {
             Array.isArray(o.r) &&
             Array.isArray(o.l) &&
             o.r.length === a.p.length &&
-            o.r.every((r) => valid(r, 10)) &&
+            o.r.every((r) => r === null || valid(r, 10)) &&
             o.l.length <= 100 &&
             o.l.every((l) => str(l.n)),
         )
@@ -606,3 +627,4 @@ themeButton.onclick = () => {
 };
 systemTheme.addEventListener("change", syncTheme);
 syncTheme();
+$("jobsBtn").onclick = openJobs;

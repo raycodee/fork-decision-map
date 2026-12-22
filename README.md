@@ -46,3 +46,14 @@ python3 -m unittest -v
 
 Rate each outcome from 0 to 10, with higher always better. Give each priority a nonnegative weight. The score is the sum of weighted ratings divided by the total weight. It reflects personal preferences, not the probability of an outcome. Change the weights in the example to see when the ranking flips.
 
+
+## Compare jobs
+
+Use **Compare jobs** in the toolbar. Paste two English postings, or select plain text or text-based PDFs (8 MB and 15 pages maximum). Optional goals are remembered in the current browser. Try the built-in examples first. Serve the app on localhost or HTTPS for modules and GPU access.
+
+- **On-device AI** uses WebLLM and Qwen2.5-1.5B-Instruct on WebGPU. The first run downloads roughly 1–2 GB from model hosts. Model access, memory and browser support are required. No API key is used. AI reads up to 5,800 characters per posting. Ratings require a matching excerpt, which does not guarantee the interpretation is accurate.
+- **Instant** uses English keyword rules. It cannot interpret complex wording, negation or conflicting requirements reliably. A matched goal category starts at 60 instead of 20. Pay uses the first recognized dollar amount, comparing hourly with hourly or annual with annual. Check currency, ranges and bonus wording.
+- Only criteria with ratings for every role contribute. Missing values remain unknown. Check excerpts, edit ratings on the map, and move priority sliders to test different choices. Follow-up AI questions use saved summaries, scores and excerpts.
+- Maps saved locally and shared JSON files may include personal goals and quotes. Review files before sharing. Changing a rating keeps its original posting excerpt.
+
+Run `node test_jobs.cjs` for scoring and mocked AI validation checks. Browser modules in web/vendor are PDF.js 6.5.438 and @mlc-ai/web-llm 0.2.89 (bundled using esbuild 0.28.2), with licenses alongside.

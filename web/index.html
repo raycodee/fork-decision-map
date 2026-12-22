@@ -525,6 +525,23 @@
       opacity: 0.95;
       filter: drop-shadow(0 0 4px #8285ffcc);
     }
+    dialog:has(#jobs) { width:min(760px,95vw); }
+    .postings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr));gap:16px }
+    .postings textarea { height:160px;line-height:1.5;margin-top:8px;resize:vertical }
+    .postings input { font-size:12px }
+    #goal,#method { margin-top:8px }
+    article,details { background:var(--subtle);border:1px solid var(--border);padding:18px;border-radius:14px;margin:14px 0 }
+    summary { cursor:pointer;font-weight:600 }
+    article h3 { line-height:1.5;margin:8px 0 }
+    #compare, #chatLog { overflow-wrap:anywhere }
+    #chatLog { white-space:pre-wrap }
+    @media(max-width:650px){
+      .postings { grid-template-columns:1fr }
+      #jobsBtn span {display:none}
+      #addOption { font-size:0;gap:0 }
+      #addOption:after { content:"+";font-size:15px }
+      nav .tabs button {padding:6px}
+    }
   </style>
   <header>
     <span id="brand"></span><b class="logo">Fork</b
@@ -547,7 +564,8 @@
     <span class="grow"></span
     ><button class="plain" id="undo" title="Undo"></button
     ><button id="panelToggle" title="Priorities"></button
-    ><button id="addOption" class="primary">+ Option</button>
+    ><button id="addOption">+ Option</button>
+    <button id="jobsBtn" class="primary">✦ <span>Compare</span> jobs</button>
   </nav>
   <main>
     <section id="canvas">
@@ -562,5 +580,6 @@
     <aside id="panel"></aside>
   </main>
   <dialog id="box"></dialog>
+  <script src="jobs.js"></script>
   <script src="app.js"></script>
 </html>
