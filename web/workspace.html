@@ -568,6 +568,36 @@
     #uploadStep #runJobs{width:100%}
     #profile{font-size:19px;padding:6px 8px}
     @media(max-width:480px){.steps{gap:6px}.steps span{font-size:11px}#brand{display:none!important}#maps{max-width:25vw}#welcome .postings textarea{height:105px}}
+    :root{--positive:#09795f;--negative:#b13954}
+    [data-theme=dark]{--positive:#68e1c0;--negative:#ff99ae}
+    .pros{--tone:var(--positive)}
+    .cons{--tone:var(--negative)}
+    .node.insight,[data-theme=dark] .node.insight{
+      cursor:pointer;border:1px solid color-mix(in srgb,var(--tone) 48%,transparent);
+      background:linear-gradient(115deg,color-mix(in srgb,var(--tone) 10%,var(--paper)),var(--paper));
+      padding:12px 30px 12px 16px;box-shadow:0 6px 18px #0a122716;
+    }
+    .node.insight:hover{border-color:var(--tone)}
+    .branchTag{display:block;font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:700;color:var(--tone)}
+    .branchTitle{display:block;font-weight:600;font-size:16px;margin-top:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .chevron{position:absolute;right:15px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--tone)}
+    @media(min-width:601px){.node.insight{width:250px;height:80px}}
+    dialog:has(.insights){width:min(550px,95vw);padding:22px;max-height:89dvh}
+    .insights{overflow-wrap:anywhere}
+    .insights details{padding:15px}
+    .insights h4{margin:17px 0 4px}
+    .insights p{margin:6px 0 13px}
+    .insights blockquote{padding:8px 12px;border-left:2px solid var(--accent);margin:10px 0;line-height:1.55}
+    .insights blockquote small{display:block}
+    .insights .note{width:100%;white-space:normal;text-align:left;justify-content:space-between;margin:7px 0}
+    .switches{display:flex;gap:6px;margin:14px 0}
+    .switches button{flex:1;padding:10px 4px;font-size:13px}
+    .switches [aria-pressed=true]{color:var(--accent);border-color:currentColor;background:var(--subtle)}
+    .switches [data-kind=pros][aria-pressed=true]{color:var(--positive)}
+    .switches [data-kind=cons][aria-pressed=true]{color:var(--negative)}
+    .insights .context{font-size:13px}
+    .insights .bottom{margin-top:16px;flex-wrap:wrap;gap:5px}
+    @media(max-width:400px){dialog:has(.insights){padding:14px}.switches button{font-size:11px}}
   </style>
   <body>
   <div id="welcome" hidden></div>
@@ -610,5 +640,6 @@
   <dialog id="box"></dialog>
   <script src="jobs.js"></script>
   <script src="setup.js"></script>
+  <script src="insights.js"></script>
   <script src="app.js"></script>
 </body></html>

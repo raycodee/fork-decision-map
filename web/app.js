@@ -117,12 +117,20 @@ function draw() {
   let cards = "",
     lines = "",
     top = 0;
-  const heights = m.o.map((o) => Math.max(188, o.l.length * 82 + 24));
+  const heights = m.o.map((o) =>
+    m.method ? 216 : Math.max(188, o.l.length * 82 + 24),
+  );
   H = Math.max(
     180,
     heights.reduce((a, b) => a + b, 0),
   );
-  W = m.o.some((o) => o.l.length) ? 790 : m.o.length ? 535 : 211;
+  W = m.method
+    ? 850
+    : m.o.some((o) => o.l.length)
+      ? 790
+      : m.o.length
+        ? 535
+        : 211;
   function node(obj, id, kind, left, cy, w, h, body, i = 0) {
     let [c, b] = colors[i % 4],
       a = left + (obj.dx || 0),
@@ -201,29 +209,53 @@ function draw() {
         " <small>/ 10</small></span></div><strong>" +
         esc(o.n) +
         "</strong><small>" +
-        esc(o.d || "Click to rate") +
-        '</small><span title="Add outcome" class="add">+</span>',
+        (m.method ? "Explore trade-offs  →" : esc(o.d || "Click to rate")) +
+        (m.method
+          ? "</small>"
+          : '</small><span title="Add outcome" class="add">+</span>'),
       i,
     );
     link(root, a, c);
-    o.l.forEach((l, j) => {
-      if (typeof l === "string") l = o.l[j] = { n: l };
-      link(
-        a,
-        node(
-          l,
-          i + "-" + j,
-          "leaf",
-          600,
-          cy + (j - (o.l.length - 1) / 2) * 82,
-          190,
-          68,
-          esc(l.n),
-          i,
-        ),
-        c,
-      );
-    });
+    if (m.method) {
+      const groups = tradeoffs(m, i);
+      o.branches ||= { pros: {}, cons: {} };
+      for (const kind of ["pros", "cons"]) {
+        const pro = kind === "pros";
+        link(
+          a,
+          node(
+            o.branches[kind],
+            i + "-" + kind,
+            "leaf insight " + kind,
+            600,
+            cy + (pro ? -47 : 47),
+            250,
+            80,
+            branchLabel(kind, groups[kind]),
+            i,
+          ),
+          pro ? "var(--positive)" : "var(--negative)",
+        );
+      }
+    } else
+      o.l.forEach((l, j) => {
+        if (typeof l === "string") l = o.l[j] = { n: l };
+        link(
+          a,
+          node(
+            l,
+            i + "-" + j,
+            "leaf",
+            600,
+            cy + (j - (o.l.length - 1) / 2) * 82,
+            190,
+            68,
+            esc(l.n),
+            i,
+          ),
+          c,
+        );
+      });
     top += heights[i];
   });
   $("world").innerHTML =
@@ -296,6 +328,15 @@ function render(reset = false) {
       )
       .join("") +
     '<hr><h2>Option ranking</h2><div id="rank"></div><hr><small>Click a card to edit it. Drag to rearrange. Use + on an option to add an outcome.</small><br><br><button id="reset">Reset layout</button>';
+  if (m.method) {
+    const panel = $("panel");
+    const controls = panel.innerHTML.split("<hr>")[0];
+    panel.innerHTML =
+      '<h2>Job comparison</h2><div id="rank"></div><hr><p>Open a pro or con for evidence. Select a job to see missing details and notes.</p><button class="primary" id="askMap">Ask about these jobs</button><details><summary>Adjust priorities</summary><br>' +
+      controls +
+      '</details><button id="reset">Reset layout</button>';
+    $("askMap").onclick = chatJobs;
+  }
   $("panel")
     .querySelectorAll("input")
     .forEach((el, i) => {
@@ -313,6 +354,7 @@ function render(reset = false) {
   $("editP").onclick = priorities;
   $("reset").onclick = () => {
     mark();
+    for (const o of m.o) delete o.branches;
     for (let a of [m, ...m.o, ...m.o.flatMap((o) => o.l)]) a.dx = a.dy = 0;
     render(true);
   };
@@ -339,7 +381,11 @@ function rank() {
         )
         .join("")
     : "<p>No shared weighted ratings yet.</p>";
-  if (m.method) $("rank").insertAdjacentHTML("afterbegin","<p>"+esc(explain(m))+"</p>");
+  if (m.method)
+    $("rank").insertAdjacentHTML(
+      "afterbegin",
+      "<p>" + esc(explain(m)) + "</p>",
+    );
 }
 function field(label, v = "", type = "text") {
   return (
@@ -426,10 +472,12 @@ function edit(id, add = false) {
       mark();
       let a = { n, d, r: r.map((v) => (v === "" ? null : Number(v))) };
       if (o) {
-        if(Array.isArray(o.sources))o.sources=a.r.map((v,i)=>v===o.r[i]?o.sources[i]:"Manual");
+        if (Array.isArray(o.sources))
+          o.sources = a.r.map((v, i) =>
+            v === o.r[i] ? o.sources[i] : "Manual",
+          );
         Object.assign(o, a);
-      }
-      else m.o.push({ ...a, l: [] });
+      } else m.o.push({ ...a, l: [] });
       render(!o);
     },
     o ? () => m.o.splice(i, 1) : null,
@@ -449,7 +497,8 @@ function priorities() {
       m.w = ids.map((i) => m.w[i] ?? 20);
       m.o.forEach((o) => {
         o.r = ids.map((i) => o.r[i] ?? null);
-        if (Array.isArray(o.sources))o.sources=ids.map(i=>o.sources[i]||"");
+        if (Array.isArray(o.sources))
+          o.sources = ids.map((i) => o.sources[i] || "");
         if (Array.isArray(o.evidence))
           o.evidence = ids.map((i) => o.evidence[i] || "");
       });
@@ -534,6 +583,7 @@ $("share").onclick = () => {
         )
       )
         throw Error();
+      for (const o of a.o) delete o.branches;
       for (let b of [a, ...a.o, ...a.o.flatMap((o) => o.l)]) b.dx = b.dy = 0;
       a.name = a.name.slice(0, 90) + " (copy)";
       $("box").close();
@@ -577,7 +627,14 @@ canvas.onpointerdown = (e) => {
   let el = e.target.closest(".node"),
     id = el?.dataset.id,
     [i, j] = id?.split("-") || [],
-    obj = id === "root" ? m : j !== undefined ? m.o[i].l[j] : m.o[i],
+    obj =
+      id === "root"
+        ? m
+        : j !== undefined
+          ? m.method
+            ? m.o[i].branches[j]
+            : m.o[i].l[j]
+          : m.o[i],
     sx = obj?.dx || 0,
     sy = obj?.dy || 0,
     X = x,
@@ -603,13 +660,13 @@ canvas.onpointerdown = (e) => {
   };
   canvas.onpointerup = canvas.onpointercancel = (a) => {
     canvas.onpointermove = canvas.onpointerup = canvas.onpointercancel = null;
-    if (id && !moved && a.type === "pointerup") edit(id, add);
+    if (id && !moved && a.type === "pointerup") activateNode(id, add);
   };
 };
 canvas.onclick = (e) => {
   let id = e.target.closest(".node")?.dataset.id;
   if (id && (innerWidth <= 600 || e.detail === 0))
-    edit(id, e.target.matches(".add"));
+    activateNode(id, e.target.matches(".add"));
 };
 window.onresize = fit;
 render(true);
@@ -628,12 +685,32 @@ themeButton.onclick = () => {
 };
 systemTheme.addEventListener("change", syncTheme);
 syncTheme();
-$("jobsBtn").onclick = () => guide(2, structuredClone(profile || {name:"",target:"",goal:"",focus:[]}));
-$("profile").onclick=()=>{
-  const b=$("box");
-  b.innerHTML='<h2>'+esc(profile?.name||"Your profile")+'</h2><p>'+esc(profile?profileGoal(profile):"Set your priorities")+'</p><button id="editProfile">Edit profile</button><br><div class="row"><button id="profileClose">Close</button><span class="grow"></span><a style="color:var(--accent)" target="_top" href="'+(account==="local"?"index.html":"/signout-with-chatgpt?return_to=%2F")+'">'+(account==="local"?"Home":"Sign out")+'</a></div>';
-  $("editProfile").onclick=()=>{b.close();guide(0,profile?structuredClone(profile):undefined)};
-  $("profileClose").onclick=()=>b.close();b.showModal()
+$("jobsBtn").onclick = () =>
+  guide(
+    2,
+    structuredClone(profile || { name: "", target: "", goal: "", focus: [] }),
+  );
+$("profile").onclick = () => {
+  const b = $("box");
+  b.innerHTML =
+    "<h2>" +
+    esc(profile?.name || "Your profile") +
+    "</h2><p>" +
+    esc(profile ? profileGoal(profile) : "Set your priorities") +
+    '</p><button id="editProfile">Edit profile</button><br><div class="row"><button id="profileClose">Close</button><span class="grow"></span><a style="color:var(--accent)" target="_top" href="' +
+    (account === "local"
+      ? "index.html"
+      : "/signout-with-chatgpt?return_to=%2F") +
+    '">' +
+    (account === "local" ? "Home" : "Sign out") +
+    "</a></div>";
+  $("editProfile").onclick = () => {
+    b.close();
+    guide(0, profile ? structuredClone(profile) : undefined);
+  };
+  $("profileClose").onclick = () => b.close();
+  b.showModal();
 };
-if(!profile)guide();
-else if(location.search.includes("start")||!db.a.some(a=>a.method))guide(2,structuredClone(profile));
+if (!profile) guide();
+else if (location.search.includes("start") || !db.a.some((a) => a.method))
+  guide(2, structuredClone(profile));

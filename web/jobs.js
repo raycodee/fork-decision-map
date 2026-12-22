@@ -256,7 +256,7 @@ function jobSummary() {
     esc(explain(m)) +
     "</h3>" +
     (m.goal ? "<p>Your goals · " + esc(m.goal) + "</p>" : "") +
-    '<p>Only factors rated for every role count. Adjust priorities to try a different scenario. Click an option on the map to override its ratings.</p><button id="askJobs">Ask about these jobs</button></article>'
+    '<p>Only factors rated for every role count. Adjust priorities to try a different scenario. Open a job on the map and choose Edit ratings to override a score.</p><button id="askJobs">Ask about these jobs</button></article>'
   );
 }
 function evidenceTable() {

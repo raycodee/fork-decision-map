@@ -34,3 +34,24 @@ ctx.aiJob("Analyst\nFully remote. Dental coverage.", 0, "", {}).then((o) => {
   assert.equal(o.sources[4], "Keyword");
   console.log("Comparison and simulated AI evidence checks passed");
 });
+
+vm.runInContext(fs.readFileSync("web/insights.js", "utf8"), ctx);
+const left = ctx.tradeoffs(job, 0),
+  right = ctx.tradeoffs(job, 1);
+assert.equal(left.pros[0].name, "Flexibility");
+assert.equal(left.cons[0].title, "$20,000 less / year");
+assert.equal(right.pros[0].title, "$20,000 more / year");
+assert.equal(left.check.length, 3);
+assert.equal(
+  left.check.every((item) => item.impact === 0),
+  true,
+);
+assert.equal(
+  ctx.tradeoffs(compare("A\nHybrid", "B\nHybrid"), 0).check.length,
+  5,
+);
+assert.equal(
+  ctx.tradeoffs(compare("A\n$25/hour", "B\n$33/hour"), 0).cons[0].title,
+  "$8 less / hour",
+);
+console.log("Trade-off groups, pay differences and unknowns passed");
