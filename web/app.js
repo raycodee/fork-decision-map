@@ -67,7 +67,7 @@ const sample = {
     },
   ],
 };
-let db = JSON.parse(localStorage.getItem("fork1") || "null") || {
+let db = JSON.parse(localStorage.getItem(keyFor("fork1")) || "null") || {
     a: [sample],
     i: 0,
   },
@@ -80,7 +80,7 @@ let db = JSON.parse(localStorage.getItem("fork1") || "null") || {
   H;
 function save() {
   try {
-    localStorage.setItem("fork1", JSON.stringify(db));
+    localStorage.setItem(keyFor("fork1"), JSON.stringify(db));
   } catch {
     $("saved").textContent = "Storage full";
   }
@@ -339,6 +339,7 @@ function rank() {
         )
         .join("")
     : "<p>No shared weighted ratings yet.</p>";
+  if (m.method) $("rank").insertAdjacentHTML("afterbegin","<p>"+esc(explain(m))+"</p>");
 }
 function field(label, v = "", type = "text") {
   return (
@@ -627,4 +628,12 @@ themeButton.onclick = () => {
 };
 systemTheme.addEventListener("change", syncTheme);
 syncTheme();
-$("jobsBtn").onclick = openJobs;
+$("jobsBtn").onclick = () => guide(2, structuredClone(profile || {name:"",target:"",goal:"",focus:[]}));
+$("profile").onclick=()=>{
+  const b=$("box");
+  b.innerHTML='<h2>'+esc(profile?.name||"Your profile")+'</h2><p>'+esc(profile?profileGoal(profile):"Set your priorities")+'</p><button id="editProfile">Edit profile</button><br><div class="row"><button id="profileClose">Close</button><span class="grow"></span><a style="color:var(--accent)" target="_top" href="'+(account==="local"?"index.html":"/signout-with-chatgpt?return_to=%2F")+'">'+(account==="local"?"Home":"Sign out")+'</a></div>';
+  $("editProfile").onclick=()=>{b.close();guide(0,profile?structuredClone(profile):undefined)};
+  $("profileClose").onclick=()=>b.close();b.showModal()
+};
+if(!profile)guide();
+else if(location.search.includes("start")||!db.a.some(a=>a.method))guide(2,structuredClone(profile));

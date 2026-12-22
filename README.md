@@ -31,7 +31,7 @@ Serve the HTML, CSS and JavaScript app from the repository root.
 python3 -m http.server 8143 --bind 127.0.0.1 --directory web
 ```
 
-Open http://127.0.0.1:8143 and click a card to edit it. Use the plus beside the map selector to start a new decision. Maps are stored in this browser. Export a backup before clearing site data.
+Open http://127.0.0.1:8143 and choose Compare my offers. Complete the optional profile and priority steps, then paste two jobs or choose the examples. The result opens on the flowchart. Click a card to edit it. Use the plus beside the map selector to start a new decision. Maps are stored in this browser. Export a backup before clearing site data.
 
 ## Python reference model
 
@@ -49,7 +49,7 @@ Rate each outcome from 0 to 10, with higher always better. Give each priority a 
 
 ## Compare jobs
 
-Use **Compare jobs** in the toolbar. Paste two English postings, or select plain text or text-based PDFs (8 MB and 15 pages maximum). Optional goals are remembered in the current browser. Try the built-in examples first. Serve the app on localhost or HTTPS for modules and GPU access.
+After onboarding, use **Compare jobs** in the toolbar to make another map. Paste two English postings, or select plain text or text-based PDFs (8 MB and 15 pages maximum). Optional goals are remembered in the current browser. Try the built-in examples first. Serve the app on localhost or HTTPS for modules and GPU access.
 
 - **On-device AI** uses WebLLM and Qwen2.5-1.5B-Instruct on WebGPU. The first run downloads roughly 1–2 GB from model hosts. Model access, memory and browser support are required. No API key is used. AI reads up to 5,800 characters per posting. Ratings require a matching excerpt, which does not guarantee the interpretation is accurate.
 - **Instant** uses English keyword rules. It cannot interpret complex wording, negation or conflicting requirements reliably. A matched goal category starts at 60 instead of 20. Pay uses the first recognized dollar amount, comparing hourly with hourly or annual with annual. Check currency, ranges and bonus wording.
@@ -57,3 +57,10 @@ Use **Compare jobs** in the toolbar. Paste two English postings, or select plain
 - Maps saved locally and shared JSON files may include personal goals and quotes. Review files before sharing. Changing a rating keeps its original posting excerpt.
 
 Run `node test_jobs.cjs` for scoring and mocked AI validation checks. Browser modules in web/vendor are PDF.js 6.5.438 and @mlc-ai/web-llm 0.2.89 (bundled using esbuild 0.28.2), with licenses alongside.
+
+
+## Hosted sign-in
+
+[Open the public demo](https://fork-decisions-raycodee.tenderibex2048.chatgpt.site/). The hosted Worker serves the demo publicly and requires a Sites-authenticated ChatGPT identity for the workspace and its scripts. The local static preview skips sign-in and is for development only. Do not expose it as an authenticated service.
+
+The Worker trusts identity headers supplied by the Sites gateway. Run `node test_routes.mjs` to check access handling. The hosted build runs `node build.mjs` in the Sites checkout with its project-specific hosting manifest. Profile and map storage is browser-local and scoped to the visitor ID. Earlier unscoped maps are not automatically assigned to a signed-in account. Clearing browser data removes saved maps.

@@ -367,8 +367,8 @@ async function readJobFile(file) {
     await doc.destroy();
   }
 }
-function openJobs() {
-  const b = $("box");
+function openJobs(host,draft) {
+  const b = host || $("box");
   b.innerHTML =
     '<form id="jobs"><div class="row"><h2 class="grow">Compare jobs</h2><button type="button" id="dismiss">✕</button></div><p>Paste two postings or load text-based PDFs. Fork creates a new map and compares the evidence.</p><label>What matters to you? <small>Optional · remembered on this device</small><input id="goal" maxlength="250" placeholder="I value mentorship and remote work"></label><div class="postings">' +
     ["A", "B"]
@@ -389,7 +389,7 @@ function openJobs() {
     method = $("method"),
     run = $("runJobs"),
     fields = [$("job0"), $("job1")];
-  $("goal").value = localStorage.getItem("fork-goal") || "";
+  $("goal").value = draft ? profileGoal(draft) : localStorage.getItem(keyFor("fork-goal")) || "";
   $("dismiss").onclick = () => b.close();
   if (!navigator.gpu) method.value = "instant";
   method.onchange = () =>
@@ -436,12 +436,13 @@ function openJobs() {
             await aiJob(texts[1], 1, goal, status),
           ]
         : texts.map(quickJob);
-      if (!b.open || !form.isConnected) return;
-      localStorage.setItem("fork-goal", goal);
+      if ((!host && !b.open) || !form.isConnected) return;
+      localStorage.setItem(keyFor("fork-goal"), goal);
       const next = makeJobs(options, goal, ai);
-      b.close();
+      if(draft?.focus.length)next.w=next.p.map((_,i)=>draft.focus.includes(i)?60:20);
+      if(host)leaveSetup();else b.close();
       switchMap(db.a.push(next) - 1);
-      $("compareBtn").click();
+      window.scrollTo(0,0);
     } catch (err) {
       status.textContent =
         "Analysis failed. Try Instant or a shorter posting. " + err.message;
@@ -449,5 +450,5 @@ function openJobs() {
       run.disabled = false;
     }
   };
-  b.showModal();
+  if(!host)b.showModal();
 }
