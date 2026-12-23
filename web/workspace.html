@@ -598,6 +598,31 @@
     .insights .context{font-size:13px}
     .insights .bottom{margin-top:16px;flex-wrap:wrap;gap:5px}
     @media(max-width:400px){dialog:has(.insights){padding:14px}.switches button{font-size:11px}}
+    #atlas{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 335px;overflow:auto}
+    #atlas a{color:var(--accent)}
+    .geoMain{min-width:0;background:var(--canvas);display:flex;flex-direction:column;padding:20px;gap:14px}
+    #geoViewport{flex:1;position:relative;overflow:hidden;cursor:grab;touch-action:none;background:radial-gradient(ellipse at center,#202e54,#0d142a);border-radius:18px;min-height:300px}
+    #geoLayer{position:absolute;top:50%;left:50%;background:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:8.3333% 16.6667%}
+    #geoLayer path{fill:#415987;stroke:#192c53;stroke-width:0.7;vector-effect:non-scaling-stroke}
+    #geoLayer path.route{fill:none;stroke:#94e5ff;stroke-width:2;stroke-dasharray:5 4;filter:drop-shadow(0 0 4px #709cff)}
+    .geoControls{position:absolute;bottom:14px;left:14px;display:flex;gap:5px;z-index:5}
+    .pin{position:absolute;transform:translate(-50%,-50%);width:19px;height:19px;padding:0;background:#9badff;border:2px solid white;box-shadow:0 0 0 6px #97acff42,0 0 24px #93acff;border-radius:50%;color:#101929;font-size:11px}
+    .pin.chosen{background:#57ebcd;box-shadow:0 0 0 7px #45f6d540,0 0 22px #57ebcd;z-index:2}
+    .pin span{position:absolute;bottom:26px;color:white;background:#10142ae8;border:1px solid #ffffff38;padding:5px 9px;border-radius:8px;pointer-events:none;display:none}
+    .pin.chosen span,.pin:hover span{display:block}
+    .geoSide{overflow:auto;min-width:0;padding:18px;border-left:1px solid var(--border)}
+    #geoDetail{overflow-wrap:anywhere}
+    #geoDetail h2{margin-top:6px}
+    #geoDetail p{margin:8px 0}
+    #geoList button,#nearby button{display:block;width:100%;text-align:left;white-space:normal;margin-bottom:8px;overflow-wrap:anywhere}
+    #geoList small{display:block;margin-top:5px}
+    #geoList .chosen{background:var(--subtle);border-color:var(--accent)}
+    .geoSide .row{margin:12px 0;flex-wrap:wrap}
+    #photo img{width:100%;height:142px;object-fit:cover;border-radius:12px;display:block;margin:10px 0 5px}
+    #photo small,#photo a{font-size:12px;display:block;margin:6px 0}
+    #geoDetail button,.geoSide button{font-size:13px}
+    @media(max-width:800px){#atlas{display:block}.geoSide{overflow:visible}.geoMain{padding:10px}#geoViewport{min-height:240px}.geoSide{padding:14px}#photo img{height:120px}}
+    @media(max-width:560px){nav{gap:2px}nav .tabs{gap:0;padding:1px}nav .tabs button{padding:6px 5px;font-size:11px}nav button{padding:5px}#jobsBtn{font-size:11px}#undo{display:none}#undo:not(:disabled){display:flex}#panelToggle{padding:3px}}
   </style>
   <body>
   <div id="welcome" hidden></div>
@@ -617,7 +642,7 @@
   <nav>
     <div class="tabs">
       <button id="map" class="on">Map</button
-      ><button id="compareBtn">Compare</button>
+      ><button id="compareBtn">Compare</button><button id="locations">Locations</button>
     </div>
     <span class="grow"></span
     ><button class="plain" id="undo" title="Undo"></button
@@ -634,10 +659,12 @@
         ><button class="plain" id="fit" title="Fit map"></button>
       </footer>
     </section>
-    <div id="compare" hidden></div>
+    <div id="atlas" hidden></div><div id="compare" hidden></div>
     <aside id="panel"></aside>
   </main>
   <dialog id="box"></dialog>
+  <script src="geodata.js"></script>
+  <script src="places.js"></script>
   <script src="jobs.js"></script>
   <script src="setup.js"></script>
   <script src="insights.js"></script>

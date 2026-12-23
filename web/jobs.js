@@ -16,7 +16,8 @@ function salary(text) {
   const hourly = /\/\s*(hr|hour)|per hour|hourly/i.test(text);
   if (
     /month|weekly|bonus|equity|stipend|CAD|AUD/i.test(text) ||
-    !Number.isFinite(value) || value <= 0 ||
+    !Number.isFinite(value) ||
+    value <= 0 ||
     (!hourly && value < 10000)
   )
     return null;
@@ -70,7 +71,10 @@ function quickJob(text, index) {
     n: lines[0].slice(0, 60) || "Job " + (index + 1),
     r,
     evidence,
-    sources: ["Pay comparison", ...r.slice(1).map(v => v == null ? "" : "Keyword")],
+    sources: [
+      "Pay comparison",
+      ...r.slice(1).map((v) => (v == null ? "" : "Keyword")),
+    ],
     d: "",
     l: [],
   };
@@ -131,7 +135,7 @@ function explain(map) {
   if (score(a) === score(b))
     return "The available evidence gives these roles the same score.";
   const diff = weights.map((w, i) => (a.r[i] - b.r[i]) * w);
-  const topIndex=diff.indexOf(Math.max(...diff));
+  const topIndex = diff.indexOf(Math.max(...diff));
   const top = map.p[topIndex];
   const trade = map.p[diff.indexOf(Math.min(...diff))];
   return (
@@ -141,7 +145,12 @@ function explain(map) {
     " vs. " +
     score(b) +
     "). Its biggest advantage is " +
-    top.toLowerCase() + " (" + a.r[topIndex] + " vs. " + b.r[topIndex] + " out of 10)." +
+    top.toLowerCase() +
+    " (" +
+    a.r[topIndex] +
+    " vs. " +
+    b.r[topIndex] +
+    " out of 10)." +
     (Math.min(...diff) < 0
       ? " " + b.n + " scores higher on " + trade.toLowerCase() + "."
       : "")
@@ -222,7 +231,9 @@ async function aiJob(text, index, goal, status) {
     o = quickJob(text, index);
   o.n = data.title.slice(0, 65) || o.n;
   o.d = data.summary.slice(0, 100);
-  const question = /\[|your strengths|your experience|your weaknesses/i.test(data.question)
+  const question = /\[|your strengths|your experience|your weaknesses/i.test(
+    data.question,
+  )
     ? "Ask how success is measured in the first 90 days."
     : data.question;
   o.l = [data.opportunity, question]
@@ -252,7 +263,9 @@ function jobSummary() {
     esc(m.method) +
     " · " +
     shared.filter(Boolean).length +
-    (shared.filter(Boolean).length===1?" shared factor</small><h3>":" shared factors</small><h3>") +
+    (shared.filter(Boolean).length === 1
+      ? " shared factor</small><h3>"
+      : " shared factors</small><h3>") +
     esc(explain(m)) +
     "</h3>" +
     (m.goal ? "<p>Your goals · " + esc(m.goal) + "</p>" : "") +
@@ -278,7 +291,9 @@ function evidenceTable() {
                 esc(p) +
                 "</b> · " +
                 esc(o.r[i] ?? "Unknown") +
-                (o.r[i]!=null ? " · "+esc(o.sources?.[i] || "Manual") : "") +
+                (o.r[i] != null
+                  ? " · " + esc(o.sources?.[i] || "Manual")
+                  : "") +
                 "<br>" +
                 esc(o.evidence?.[i] || "No verified excerpt") +
                 "</p>",
@@ -367,7 +382,7 @@ async function readJobFile(file) {
     await doc.destroy();
   }
 }
-function openJobs(host,draft) {
+function openJobs(host, draft) {
   const b = host || $("box");
   b.innerHTML =
     '<form id="jobs"><div class="row"><h2 class="grow">Compare jobs</h2><button type="button" id="dismiss">✕</button></div><p>Paste two postings or load text-based PDFs. Fork creates a new map and compares the evidence.</p><label>What matters to you? <small>Optional · remembered on this device</small><input id="goal" maxlength="250" placeholder="I value mentorship and remote work"></label><div class="postings">' +
@@ -380,7 +395,9 @@ function openJobs(host,draft) {
           i +
           '" minlength="20" required placeholder="Job title, salary, responsibilities, benefits…"></textarea></label><input type="file" aria-label="Load job ' +
           k +
-          '" accept=".pdf,.txt"></div>',
+          '" accept=".pdf,.txt"><label>Location<input id="city' +
+          i +
+          '" placeholder="City or remote" maxlength="100"></label></div>',
       )
       .join("") +
     '</div><p><button type="button" id="example">Try example jobs</button></p><label>Analysis method<select id="method"><option value="ai">On-device AI · WebGPU required</option><option value="instant">Instant · keyword rules, no AI</option></select></label><p id="note"></p><small>Postings stay in this browser. Saved maps and exported files include excerpts and your goals.</small><p id="progress" role="status"></p><button class="primary" id="runJobs">Compare & build map</button></form>';
@@ -389,7 +406,10 @@ function openJobs(host,draft) {
     method = $("method"),
     run = $("runJobs"),
     fields = [$("job0"), $("job1")];
-  $("goal").value = draft ? profileGoal(draft) : localStorage.getItem(keyFor("fork-goal")) || "";
+  const cityFields = setupCities(fields);
+  $("goal").value = draft
+    ? profileGoal(draft)
+    : localStorage.getItem(keyFor("fork-goal")) || "";
   $("dismiss").onclick = () => b.close();
   if (!navigator.gpu) method.value = "instant";
   method.onchange = () =>
@@ -400,9 +420,13 @@ function openJobs(host,draft) {
   method.onchange();
   $("example").onclick = () => {
     fields[0].value =
-      "Orbit · Software intern\n$32/hour. Hybrid schedule. Weekly mentorship and flexible hours. Health insurance included.";
+      "Orbit · Software intern\nLocation: Boston, MA\n$32/hour. Hybrid schedule. Weekly mentorship and flexible hours. Health insurance included.";
     fields[1].value =
-      "Vale · Developer intern\n$40/hour. On-site only. Technical training. Weekend shifts. Medical coverage included.";
+      "Vale · Developer intern\nLocation: London, UK\n$40/hour. On-site only. Technical training. Weekend shifts. Medical coverage included.";
+    fields.forEach((f, i) => {
+      cityFields[i].dataset.edited = "";
+      f.dispatchEvent(new Event("input"));
+    });
   };
   form.querySelectorAll("[type=file]").forEach(
     (el, i) =>
@@ -411,6 +435,7 @@ function openJobs(host,draft) {
         status.textContent = "Reading file…";
         try {
           fields[i].value = await readJobFile(el.files[0]);
+          fields[i].dispatchEvent(new Event("input"));
           status.textContent = "";
         } catch (err) {
           status.textContent = err.message;
@@ -438,11 +463,16 @@ function openJobs(host,draft) {
         : texts.map(quickJob);
       if ((!host && !b.open) || !form.isConnected) return;
       localStorage.setItem(keyFor("fork-goal"), goal);
+      options.forEach((o, i) => (o.place = asPlace(cityFields[i].value)));
       const next = makeJobs(options, goal, ai);
-      if(draft?.focus.length)next.w=next.p.map((_,i)=>draft.focus.includes(i)?60:20);
-      if(host)leaveSetup();else b.close();
+      if (draft?.focus.length)
+        next.w = next.p.map((_, i) => (draft.focus.includes(i) ? 60 : 20));
+      next.preferred = draft?.preferred || "";
+      scorePlaces(next);
+      if (host) leaveSetup();
+      else b.close();
       switchMap(db.a.push(next) - 1);
-      window.scrollTo(0,0);
+      window.scrollTo(0, 0);
     } catch (err) {
       status.textContent =
         "Analysis failed. Try Instant or a shorter posting. " + err.message;
@@ -450,5 +480,5 @@ function openJobs(host,draft) {
       run.disabled = false;
     }
   };
-  if(!host)b.showModal();
+  if (!host) b.showModal();
 }

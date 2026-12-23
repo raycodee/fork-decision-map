@@ -1,5 +1,11 @@
 // Compare like-for-like ratings. Unknown facts never become disadvantages.
 const topics = {
+  Location: [
+    "Preferred city",
+    "Outside preferred city",
+    "The work location can affect housing costs, travel time and access to your support network.",
+    "Which office will I report to and is relocation support available?",
+  ],
   Compensation: [
     "Higher pay",
     "Lower pay",

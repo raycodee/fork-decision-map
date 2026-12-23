@@ -64,3 +64,11 @@ Run `node test_jobs.cjs` for scoring and mocked AI validation checks. Browser mo
 [Open the public demo](https://fork-decisions-raycodee.tenderibex2048.chatgpt.site/). The hosted Worker serves the demo publicly and requires a Sites-authenticated ChatGPT identity for the workspace and its scripts. The local static preview skips sign-in and is for development only. Do not expose it as an authenticated service.
 
 The Worker trusts identity headers supplied by the Sites gateway. Run `node test_routes.mjs` to check access handling. The hosted build runs `node build.mjs` in the Sites checkout with its project-specific hosting manifest. Profile and map storage is browser-local and scoped to the visitor ID. Earlier unscoped maps are not automatically assigned to a signed-in account. Clearing browser data removes saved maps.
+
+## Locations
+
+The Locations tab displays jobs saved in this browser. It has no external jobs feed. City suggestions are heuristic and editable. Pick a suggestion for ambiguous names. Set a preferred city during setup or per comparison from Locations. A match scores 10, another known city scores 0, and the default weight is 60. Unknown and remote roles do not receive geographic scores. A missing rating for any role excludes that factor for the comparison.
+
+City photos are optional. Enabling photos contacts English Wikipedia with the selected city and loads Wikimedia thumbnails when page coordinates are close to the pin. The app does not send job descriptions to the image service. City images illustrate the place, not a specific workplace.
+
+The browser map uses Natural Earth 1:110m country boundaries from world-atlas (license in web/vendor) and a selection of 14,808 city records derived from [GeoNames](https://www.geonames.org/) via geonamescache 3.0.2 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data is filtered, rounded and formatted for offline lookup. Run `node test_places.cjs` to check parsing and ranking behavior.

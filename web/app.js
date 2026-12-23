@@ -90,8 +90,8 @@ function mark() {
   if (historyStack.length > 60) historyStack.shift();
   $("undo").disabled = false;
 }
-function score(o) {
-  const weights = sharedWeights(m);
+function score(o, map = m) {
+  const weights = sharedWeights(map);
   let t = weights.reduce((a, b) => a + b, 0);
   return t
     ? (o.r.reduce((a, b, i) => a + b * weights[i], 0) / t).toFixed(1)
@@ -209,7 +209,11 @@ function draw() {
         " <small>/ 10</small></span></div><strong>" +
         esc(o.n) +
         "</strong><small>" +
-        (m.method ? "Explore trade-offs  →" : esc(o.d || "Click to rate")) +
+        (o.place
+          ? esc(o.place)
+          : m.method
+            ? "Explore trade-offs  →"
+            : esc(o.d || "Click to rate")) +
         (m.method
           ? "</small>"
           : '</small><span title="Add outcome" class="add">+</span>'),
@@ -273,6 +277,7 @@ function draw() {
         p + " · " + m.w[i],
         ...m.o.map((o) => o.r[i] ?? "Unknown"),
       ]),
+      ["Job location", ...m.o.map((o) => o.place || "Not specified")],
       ["Outcomes", ...m.o.map((o) => o.l.map((l) => l.n).join(" • "))],
     ]
       .map(
@@ -593,15 +598,22 @@ $("share").onclick = () => {
     }
   };
 };
-for (let id of ["map", "compareBtn"])
+for (let id of ["map", "compareBtn", "locations"])
   $(id).onclick = () => {
     let c = id === "compareBtn";
-    $("canvas").hidden = c;
+    const geo = id === "locations";
+    $("atlas").hidden = !geo;
+    $("panel").hidden = geo;
+    $("locations").classList.toggle("on", geo);
+    for (const item of ["undo", "panelToggle", "addOption"])
+      $(item).hidden = geo;
+    $("canvas").hidden = c || geo;
     $("compare").hidden = !c;
-    $("map").classList.toggle("on", !c);
+    $("map").classList.toggle("on", !c && !geo);
     $("compareBtn").classList.toggle("on", c);
     $("panel").classList.remove("open");
-    if (!c) fit();
+    if (geo) showAtlas();
+    else if (!c) fit();
   };
 function scale(f) {
   let c = $("canvas"),
