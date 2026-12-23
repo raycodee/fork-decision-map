@@ -10,6 +10,12 @@ function leaveSetup() {
   history.replaceState(null, "", location.pathname);
   fit();
 }
+function freshSetup() {
+  guide(0, { name: "", target: "", preferred: "", focus: [], goal: "" });
+  $("about").querySelector("p").textContent =
+    "Start fresh. Your saved maps stay here, and your profile updates when you finish Priorities.";
+  $("preferred").focus({ preventScroll: true });
+}
 function guide(
   step = 0,
   draft = profile || { name: "", target: "", focus: [], goal: "" },
@@ -72,7 +78,7 @@ function guide(
     heading +
     "</h1>" +
     (step === 0
-      ? '<p>Give Fork a little context for your recommendations. Both fields are optional.</p><label>First name<input autocomplete="given-name" id="first" maxlength="35" placeholder="Alex"></label><label>What kind of role are you looking for?<input id="target" maxlength="85" placeholder="A first software engineering internship"></label><label>Preferred city (optional)<input id="preferred" maxlength="100" placeholder="Choose a city for location scoring"></label><small>Matching cities score 10 and others score 0. Remote or unknown locations stay unscored.</small>'
+      ? '<p>Give Fork a little context for your recommendations. All fields are optional.</p><label>First name<input autocomplete="given-name" id="first" maxlength="35" placeholder="Alex"></label><label>What kind of role are you looking for?<input id="target" maxlength="85" placeholder="A first software engineering internship"></label><label>Preferred city (optional)<input id="preferred" maxlength="100" placeholder="Choose a city for location scoring"></label><small>Matching cities score 10 and others score 0. Remote or unknown locations stay unscored.</small>'
       : '<p>Pick your top priorities, or leave them all equal. You can adjust them on the map.</p><div class="picks">' +
         picks
           .map(
@@ -93,6 +99,16 @@ function guide(
     $("target").value = draft.target;
     $("preferred").value = draft.preferred || "";
     cityInput($("preferred"), false);
+    const preview = document.createElement("p");
+    preview.setAttribute("role", "status");
+    $("preferred").parentElement.after(preview);
+    const update = () => {
+      const city = lookupCity($("preferred").value);
+      preview.textContent = city ? "✓ " + cityLabel(city) : "";
+      preview.hidden = !city;
+    };
+    $("preferred").addEventListener("input", update);
+    update();
   } else {
     $("extra").value = draft.goal;
     area.querySelectorAll(".picks button").forEach(

@@ -709,7 +709,7 @@ $("profile").onclick = () => {
     esc(profile?.name || "Your profile") +
     "</h2><p>" +
     esc(profile ? profileGoal(profile) : "Set your priorities") +
-    '</p><button id="editProfile">Edit profile</button><br><div class="row"><button id="profileClose">Close</button><span class="grow"></span><a style="color:var(--accent)" target="_top" href="' +
+    '</p><button id="editProfile">Edit profile</button><br><button id="restartSetup">Start over</button><p>Set up your profile again. Your saved maps stay here.</p><div class="row"><button id="profileClose">Close</button><span class="grow"></span><a style="color:var(--accent)" target="_top" href="' +
     (account === "local"
       ? "index.html"
       : "/signout-with-chatgpt?return_to=%2F") +
@@ -720,9 +720,14 @@ $("profile").onclick = () => {
     b.close();
     guide(0, profile ? structuredClone(profile) : undefined);
   };
+  $("restartSetup").onclick = () => {
+    b.close();
+    freshSetup();
+  };
   $("profileClose").onclick = () => b.close();
   b.showModal();
 };
-if (!profile) guide();
+if (new URLSearchParams(location.search).has("reset")) freshSetup();
+else if (!profile) guide();
 else if (location.search.includes("start") || !db.a.some((a) => a.method))
   guide(2, structuredClone(profile));

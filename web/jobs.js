@@ -418,15 +418,31 @@ function openJobs(host, draft) {
         ? "First use downloads Qwen 2.5 (about 1–2 GB). AI reads the first 5,800 characters of each job. Verify its suggestions."
         : "Matches common English job terms and dollar amounts. Use AI for contextual suggestions.");
   method.onchange();
+  const exampleCity = lookupCity(draft?.preferred);
+  if (exampleCity)
+    $("example").textContent =
+      "Try example jobs in " +
+      exampleCity[0] +
+      " and " +
+      (exampleCity === lookupCity("London") ? "Boston" : "London");
   $("example").onclick = () => {
     fields[0].value =
       "Orbit · Software intern\nLocation: Boston, MA\n$32/hour. Hybrid schedule. Weekly mentorship and flexible hours. Health insurance included.";
     fields[1].value =
       "Vale · Developer intern\nLocation: London, UK\n$40/hour. On-site only. Technical training. Weekend shifts. Medical coverage included.";
+    if (exampleCity) {
+      fields[0].value = fields[0].value.replace(
+        "Boston, MA",
+        cityLabel(exampleCity),
+      );
+      if (exampleCity === lookupCity("London"))
+        fields[1].value = fields[1].value.replace("London, UK", "Boston, MA");
+    }
     fields.forEach((f, i) => {
       cityFields[i].dataset.edited = "";
       f.dispatchEvent(new Event("input"));
     });
+    if (exampleCity) cityFields[0].value = cityLabel(exampleCity);
   };
   form.querySelectorAll("[type=file]").forEach(
     (el, i) =>

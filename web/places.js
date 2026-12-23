@@ -267,96 +267,24 @@ function showAtlas(initial) {
       if (!groups.has(e.city)) groups.set(e.city, []);
       groups.get(e.city).push(e);
     }
-  root.innerHTML =
-    '<div class="geoMain"><div class="row"><h2 class="grow">Job locations</h2><small>' +
-    groups.size +
-    " cities · " +
-    entries.length +
-    ' roles</small></div><div id="geoViewport"><div id="geoLayer"><svg viewBox="0 0 1080 540" width="100%" height="100%" aria-hidden="true">' +
-    countryPaths.map((d) => '<path d="' + d + '"/>').join("") +
-    '</svg></div><div class="geoControls"><button id="geoMinus" aria-label="Zoom out">−</button><button id="geoFit">Fit</button><button id="geoPlus" aria-label="Zoom in">+</button></div></div><small>Hover or tap a pin. Drag to pan. Locations come from saved jobs. <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>) · Natural Earth</small></div><div class="geoSide"><div id="geoDetail"></div><div class="row"><h3 class="grow">Saved jobs</h3><button id="prefEdit">Preferred city</button></div><div id="geoList"></div></div>';
+  showAtlas.globe?.destroy();
+  const preferred = lookupCity(m.preferred || profile?.preferred);
+  root.innerHTML = `<div class="geoMain">
+    <div class="row"><h2 class="grow">Job globe</h2><small>${groups.size} ${groups.size === 1 ? "city" : "cities"} · ${entries.length} roles</small></div>
+    <div id="geoViewport" tabindex="0" aria-label="Job globe. Rotate with arrow keys and zoom with plus or minus.">
+      <div id="geoLayer"><canvas aria-hidden="true"></canvas></div>
+      <button id="preferredPin" title="Find preferred city">★ ${preferred ? esc(preferred[0]) : "Set preferred city"}</button>
+      <div class="geoControls"><button id="geoMinus" aria-label="Zoom out">−</button><button id="geoFit">Recenter</button><button id="geoPlus" aria-label="Zoom in">+</button></div>
+      <div class="globeHint">Drag to spin · Scroll or pinch to zoom</div>
+    </div>
+    <small>Choose a job to fly there. <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>) · Natural Earth</small>
+  </div><div class="geoSide"><div id="geoDetail"></div><div class="row"><h3 class="grow">Saved jobs</h3><button id="prefEdit">Preferred city</button></div><input type="search" id="geoSearch" placeholder="Find a city or job" aria-label="Find a city or job"><div id="geoList"></div><p id="noJobs" hidden>No matching jobs.</p></div>`;
   const vp = $("geoViewport"),
     layer = $("geoLayer"),
     list = $("geoList");
-  let z = 1,
-    x = 0,
-    y = 0;
-  function position() {
-    const width = Math.min(vp.clientWidth, 2 * vp.clientHeight) * z;
-    layer.style.width = width + "px";
-    layer.style.height = width / 2 + "px";
-    x = Math.max(-width / 2, Math.min(width / 2, x));
-    y = Math.max(-width / 4, Math.min(width / 4, y));
-    layer.style.transform =
-      "translate(calc(-50% + " + x + "px),calc(-50% + " + y + "px))";
-  }
-  function zoom(f) {
-    const old = z;
-    z = Math.min(36, Math.max(1, z * f));
-    x *= z / old;
-    y *= z / old;
-    position();
-  }
-  $("geoPlus").onclick = () => zoom(1.65);
-  $("geoMinus").onclick = () => zoom(1 / 1.65);
-  $("geoFit").onclick = () => {
-    x = y = 0;
-    z = 1;
-    position();
-  };
-  vp.onpointerdown = (e) => {
-    if (e.target.closest("button")) return;
-    vp.setPointerCapture(e.pointerId);
-    const sx = x - e.clientX,
-      sy = y - e.clientY;
-    vp.onpointermove = (a) => {
-      x = sx + a.clientX;
-      y = sy + a.clientY;
-      position();
-    };
-    vp.onpointercancel = vp.onpointerup = () => (vp.onpointermove = null);
-  };
-  if (showAtlas.resize) showAtlas.resize.disconnect();
-  showAtlas.resize = new ResizeObserver(position);
-  showAtlas.resize.observe(vp);
-  position();
+  let globe;
   function select(entry) {
-    const svg = layer.querySelector("svg");
-    svg.querySelectorAll("path.route").forEach((path) => path.remove());
-    if (entry.city) {
-      const [x1, y1] = [(180 + entry.city[4]) * 3, (90 - entry.city[3]) * 3];
-      for (const other of entries) {
-        if (other.map !== entry.map || !other.city || other.city === entry.city)
-          continue;
-        const end = (180 + other.city[4]) * 3,
-          y2 = (90 - other.city[3]) * 3;
-        const x2 = end + Math.round((x1 - end) / 1080) * 1080;
-        const midY = Math.max(0, Math.min(y1, y2) - Math.abs(x2 - x1) * 0.22);
-        for (const offset of x2 === end ? [0] : [0, end - x2]) {
-          const arc = document.createElementNS(
-            "http://www.w3.org/2000/svg",
-            "path",
-          );
-          arc.setAttribute("class", "route");
-          arc.setAttribute(
-            "d",
-            "M" +
-              (x1 + offset) +
-              " " +
-              y1 +
-              " Q" +
-              ((x1 + x2) / 2 + offset) +
-              " " +
-              midY +
-              " " +
-              (x2 + offset) +
-              " " +
-              y2,
-          );
-          svg.append(arc);
-        }
-      }
-    }
+    globe.highlight(entry);
     const { o, map, mi, city } = entry;
     for (const e of entries) e.btn.classList.toggle("chosen", e === entry);
     for (const [c, items] of groups)
@@ -413,21 +341,17 @@ function showAtlas(initial) {
       "</small>";
     b.onclick = () => {
       select(e);
-      if (e.city) {
-        z = Math.max(z, 2);
-        const width = Math.min(vp.clientWidth, 2 * vp.clientHeight) * z;
-        x = (-e.city[4] / 360) * width;
-        y = (e.city[3] / 360) * width;
-        position();
-      }
+      if (e.city) globe.fly(e.city, 1.35);
+      else changePlace(e);
+      $("atlas").scrollTop = 0;
+      root.querySelector(".geoSide").scrollTop = 0;
     };
     list.append(b);
   }
   for (const [city, items] of groups) {
     const pin = (items.pin = document.createElement("button"));
     pin.className = "pin";
-    pin.style.left = (city[4] + 180) / 3.6 + "%";
-    pin.style.top = (90 - city[3]) / 1.8 + "%";
+
     pin.setAttribute(
       "aria-label",
       cityLabel(city) + " · " + items.map((e) => e.o.n).join(", "),
@@ -437,9 +361,26 @@ function showAtlas(initial) {
       "<span>" +
       esc(city[0]) +
       "</span>";
-    pin.onmouseenter = pin.onfocus = pin.onclick = () => select(items[0]);
+    pin.onmouseenter = pin.onfocus = () => select(items[0]);
+    pin.onclick = () => {
+      select(items[0]);
+      globe.fly(city);
+    };
+
     layer.append(pin);
   }
+  globe = showAtlas.globe = mountGlobe(vp, layer, groups, entries, preferred);
+  $("preferredPin").onclick = () => {
+    if (!preferred) return $("prefEdit").click();
+    if (groups.has(preferred)) select(groups.get(preferred)[0]);
+    globe.fly(preferred, 1.25);
+  };
+  $("geoSearch").oninput = (e) => {
+    const query = normPlace(e.target.value);
+    for (const item of entries)
+      item.btn.hidden = !normPlace(item.btn.textContent).includes(query);
+    $("noJobs").hidden = entries.some((item) => !item.btn.hidden);
+  };
   $("prefEdit").onclick = () => {
     modal(
       "Preferred city",
@@ -474,10 +415,13 @@ function showAtlas(initial) {
   };
   const first =
     entries.find((e) => e.o === initial?.o) ||
+    entries.find((e) => preferred && e.city === preferred) ||
     entries.find((e) => e.city) ||
     entries[0];
-  if (first) select(first);
-  else $("geoDetail").textContent = "Add a job to see its location here.";
+  if (first) {
+    select(first);
+    if (first.city && first.city !== preferred) globe.fly(first.city, 1);
+  } else $("geoDetail").textContent = "Add a job to see its location here.";
   if (localStorage.getItem(keyFor("placeImages")) === "yes") {
     const b = document.createElement("button");
     b.textContent = "Turn off photos";
