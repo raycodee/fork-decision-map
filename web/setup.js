@@ -31,7 +31,7 @@ function guide(
     '">' +
     (account === "local" ? "Home" : "Sign out") +
     '</a></div><div class="flow"><div class="steps">' +
-    ["About you", "Priorities", "Job offers"]
+    (step === 2 ? [] : ["About you", "Priorities"])
       .map(
         (t, i) =>
           '<span class="' +
@@ -47,8 +47,8 @@ function guide(
   const content = $("stepContent");
   if (step === 2) {
     content.innerHTML =
-      '<button id="backSetup" class="plain">← Priorities</button><h1>Add your two jobs</h1><p>Use a few sentences, a complete job post or a PDF for each role.</p><div id="uploadStep"></div>';
-    $("backSetup").onclick = () => guide(1, draft);
+      '<button id="backSetup" class="plain">← Back</button><h1>Add your two jobs</h1><p>Use a few sentences, a complete job post or a PDF for each role.</p><div id="uploadStep"></div>';
+    $("backSetup").onclick = () => leaveSetup();
     openJobs($("uploadStep"), draft);
     window.scrollTo(0, 0);
     return;
@@ -126,9 +126,7 @@ function guide(
     if (step) {
       draft.goal = $("extra").value.trim();
       guide(0, draft);
-    } else if (profile) {
-      leaveSetup();
-    } else location.href = "index.html";
+    } else leaveSetup();
   };
   $("about").onsubmit = (e) => {
     e.preventDefault();
@@ -141,7 +139,8 @@ function guide(
       draft.goal = $("extra").value.trim();
       profile = structuredClone(draft);
       localStorage.setItem(profileKey, JSON.stringify(profile));
-      guide(2, draft);
+      leaveSetup();
+      discover();
     }
   };
   window.scrollTo(0, 0);

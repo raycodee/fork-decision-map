@@ -301,6 +301,19 @@ function draw() {
           "</tr>",
       )
       .join("") +
+    (m.o.some((o) => o.postingUrl)
+      ? "<tr><td>Original posting</td>" +
+        m.o
+          .map((o) =>
+            /^https:\/\//i.test(o.postingUrl)
+              ? '<td><a style="color:var(--accent)" target="_blank" rel="noopener noreferrer" href="' +
+                esc(o.postingUrl) +
+                '">View role ↗</a></td>'
+              : "<td>—</td>",
+          )
+          .join("") +
+        "</tr>"
+      : "") +
     "</table>" +
     evidenceTable();
   if ($("askJobs")) $("askJobs").onclick = chatJobs;
@@ -515,6 +528,8 @@ function priorities() {
     .forEach((a) => (a.required = false));
 }
 function switchMap(i) {
+  document.body.classList.remove("searching");
+  window.scrollTo(0, 0);
   db.i = i;
   m = db.a[i];
   historyStack = [];
@@ -727,7 +742,6 @@ $("profile").onclick = () => {
   $("profileClose").onclick = () => b.close();
   b.showModal();
 };
+initSearch();
 if (new URLSearchParams(location.search).has("reset")) freshSetup();
-else if (!profile) guide();
-else if (location.search.includes("start") || !db.a.some((a) => a.method))
-  guide(2, structuredClone(profile));
+else discover();

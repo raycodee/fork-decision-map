@@ -484,6 +484,8 @@ function openJobs(host, draft) {
     run.disabled = true;
     try {
       const options = texts.map(quickJob);
+      if (fields[0].dataset.original === fields[0].value)
+        options[0].postingUrl = fields[0].dataset.link;
       if ((!host && !b.open) || !form.isConnected) return;
       localStorage.setItem(keyFor("fork-goal"), goal);
       options.forEach((o, i) => (o.place = asPlace(cityFields[i].value)));
