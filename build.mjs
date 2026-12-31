@@ -1,3 +1,4 @@
+import { analyze } from "./analysis.mjs";
 import {
   cpSync,
   readFileSync,
@@ -18,8 +19,10 @@ writeFileSync(
   "const assets=" +
     JSON.stringify(assets) +
     ";\n" +
+    analyze.toString() +
+    "\n" +
     route.toString() +
-    "\nexport default {fetch(request,env){return route(request,assets,env.DB)}};",
+    "\nexport default {fetch(request,env){return route(request,assets,env.DB,env.OPENAI_API_KEY)}};",
 );
 mkdirSync("dist/.openai", { recursive: true });
 copyFileSync(".openai/hosting.json", "dist/.openai/hosting.json");

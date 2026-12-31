@@ -1,0 +1,1 @@
+CREATE TABLE analysis_usage (scope TEXT PRIMARY KEY NOT NULL, day TEXT NOT NULL, calls INTEGER NOT NULL);

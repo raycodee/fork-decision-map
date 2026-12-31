@@ -227,8 +227,12 @@ async function aiJob(text, index, goal, status) {
     status,
     schema,
   );
-  const data = JSON.parse(json),
-    o = quickJob(text, index);
+  return verifiedRole(text, index, JSON.parse(json));
+}
+function verifiedRole(text, index, data) {
+  const input = text.slice(0, 5800),
+    keys = ["flexibility", "career_growth", "work_life_balance", "benefits"];
+  const o = quickJob(text, index);
   o.n = data.title.slice(0, 65) || o.n;
   o.d = data.summary.slice(0, 100);
   const question = /\[|your strengths|your experience|your weaknesses/i.test(
@@ -400,7 +404,7 @@ function openJobs(host, draft) {
           '" placeholder="City or remote" maxlength="100"></label></div>',
       )
       .join("") +
-    '</div><p><button type="button" id="example">Try example jobs</button></p><label>Analysis method<select id="method"><option value="ai">On-device AI · WebGPU required</option><option value="instant">Instant · keyword rules, no AI</option></select></label><p id="note"></p><small>Postings stay in this browser. Saved maps and exported files include excerpts and your goals.</small><p id="progress" role="status"></p><button class="primary" id="runJobs">Compare & build map</button></form>';
+    '</div><p><button type="button" id="example">Try example jobs</button></p><label>Analysis method<select id="method"><option value="instant">Instant · no download</option><option value="cloud" disabled>Cloud AI · not connected</option><option value="ai">On-device AI · WebGPU required</option></select></label><p id="note"></p><small>Saved maps and exported files include excerpts and your goals.</small><p id="progress" role="status"></p><button class="primary" id="runJobs">Compare & build map</button></form>';
   const form = $("jobs"),
     status = $("progress"),
     method = $("method"),
@@ -411,12 +415,20 @@ function openJobs(host, draft) {
     ? profileGoal(draft)
     : localStorage.getItem(keyFor("fork-goal")) || "";
   $("dismiss").onclick = () => b.close();
-  if (!navigator.gpu) method.value = "instant";
+  method.querySelector('[value="ai"]').disabled = !navigator.gpu;
+  const cloud = method.querySelector('[value="cloud"]');
+  if (document.documentElement.dataset.cloud === "yes") {
+    cloud.disabled = false;
+    cloud.textContent = "Cloud AI · instant preview + OpenAI";
+  }
+  method.value = "instant";
   method.onchange = () =>
     ($("note").textContent =
-      method.value === "ai"
-        ? "First use downloads Qwen 2.5 (about 1–2 GB). AI reads the first 5,800 characters of each job. Verify its suggestions."
-        : "Matches common English job terms and dollar amounts. Use AI for contextual suggestions.");
+      method.value === "cloud"
+        ? "Show results now and send the first 5,800 characters of each posting and your goals to OpenAI for refinement. Remove confidential details first."
+        : method.value === "ai"
+          ? "Instant results first. First use downloads Qwen 2.5 (about 1–2 GB). AI reads the first 5,800 characters of each job. Verify its suggestions."
+          : "Private keyword estimates from English job terms and pay. No AI or upload.");
   method.onchange();
   const exampleCity = lookupCity(draft?.preferred);
   if (exampleCity)
@@ -464,23 +476,18 @@ function openJobs(host, draft) {
     e.preventDefault();
     const texts = fields.map((f) => f.value.trim()),
       goal = $("goal").value.trim(),
-      ai = method.value === "ai";
+      mode = method.value;
     if (texts.some((t) => t.length < 20)) {
       status.textContent = "Add a description for both jobs.";
       return;
     }
     run.disabled = true;
     try {
-      const options = ai
-        ? [
-            await aiJob(texts[0], 0, goal, status),
-            await aiJob(texts[1], 1, goal, status),
-          ]
-        : texts.map(quickJob);
+      const options = texts.map(quickJob);
       if ((!host && !b.open) || !form.isConnected) return;
       localStorage.setItem(keyFor("fork-goal"), goal);
       options.forEach((o, i) => (o.place = asPlace(cityFields[i].value)));
-      const next = makeJobs(options, goal, ai);
+      const next = makeJobs(options, goal, false);
       if (draft?.focus.length)
         next.w = next.p.map((_, i) => (draft.focus.includes(i) ? 60 : 20));
       next.preferred = draft?.preferred || "";
@@ -488,6 +495,7 @@ function openJobs(host, draft) {
       if (host) leaveSetup();
       else b.close();
       switchMap(db.a.push(next) - 1);
+      if (mode !== "instant") refineJobs(next, texts, goal, mode);
       window.scrollTo(0, 0);
     } catch (err) {
       status.textContent =
@@ -497,4 +505,73 @@ function openJobs(host, draft) {
     }
   };
   if (!host) b.showModal();
+}
+
+// Never replace edits made while the model was running.
+async function refineJobs(map, texts, goal, mode) {
+  const original = JSON.stringify(map);
+  const label = mode === "cloud" ? "Cloud AI" : "On-device AI";
+  const toast = document.createElement("div");
+  toast.className = "analysisToast";
+  toast.setAttribute("role", "status");
+  const message = document.createElement("span"),
+    close = document.createElement("button");
+  close.textContent = "✕";
+  close.setAttribute("aria-label", "Dismiss analysis status");
+  close.onclick = () => toast.remove();
+  toast.append(message, close);
+  document.body.append(toast);
+  message.textContent =
+    "Instant results ready. " + label + " is reviewing both jobs…";
+  try {
+    let roles;
+    if (mode === "cloud") {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          texts: texts.map((t) => t.slice(0, 5800)),
+          goal: goal.slice(0, 500),
+        }),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!response.ok)
+        throw new Error(response.status === 429 ? "limit" : "unavailable");
+      const pair = await response.json();
+      roles = texts.map((t, i) => verifiedRole(t, i, pair[i]));
+    } else {
+      roles = [];
+      for (const [i, t] of texts.entries())
+        roles.push(await aiJob(t, i, goal, message));
+    }
+    if (!db.a.includes(map) || JSON.stringify(map) !== original) {
+      message.textContent =
+        "Your edits were kept. AI results were not applied.";
+      return;
+    }
+    roles.forEach((o, i) => (o.place = map.o[i].place));
+    const improved = makeJobs(roles, goal, true);
+    improved.preferred = map.preferred;
+    scorePlaces(improved);
+    improved.method = label;
+    improved.name = map.name;
+    improved.w = map.w;
+    if (m === map) mark();
+    Object.assign(map, improved);
+    save();
+    if (m === map) {
+      render(true);
+      if (!$("atlas").hidden) showAtlas();
+    }
+    message.textContent =
+      label + " updated " + map.name + ". Review the evidence in Compare.";
+  } catch (error) {
+    message.textContent =
+      (error.message === "limit"
+        ? "Daily cloud limit reached."
+        : label + " unavailable.") +
+      " Your instant results are still available.";
+  } finally {
+    setTimeout(() => toast.remove(), 9000);
+  }
 }

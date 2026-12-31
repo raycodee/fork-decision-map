@@ -1,5 +1,6 @@
+import { analyze } from "./analysis.mjs";
 // Sites verifies the visitor and sets these headers at its edge.
-export async function route(request, assets, db) {
+export async function route(request, assets, db, apiKey) {
   const url = new URL(request.url);
   const path = url.pathname;
   const headers = {
@@ -13,7 +14,7 @@ export async function route(request, assets, db) {
     });
   }
   const accountPage = path === "/account.html";
-  if (!Object.hasOwn(assets, path))
+  if (path !== "/api/analyze" && !Object.hasOwn(assets, path))
     return new Response("Not found", { status: 404, headers });
   const id = request.headers.get("oai-authenticated-user-id");
   if (!id || !request.headers.get("oai-authenticated-user-email")) {
@@ -43,6 +44,7 @@ export async function route(request, assets, db) {
       },
     });
   }
+  if (path === "/api/analyze") return analyze(request, db, id, apiKey, headers);
   if (accountPage || path === "/workspace.html") {
     const next =
       "/workspace.html" +
@@ -102,7 +104,7 @@ export async function route(request, assets, db) {
     const key = encodeURIComponent(id);
     const html = assets[path].replace(
       'data-account="local"',
-      () => 'data-account="' + key + '"',
+      () => 'data-account="' + key + '"' + (apiKey ? ' data-cloud="yes"' : ""),
     );
     return new Response(html, {
       headers: { ...headers, "Content-Type": "text/html;charset=utf-8" },

@@ -76,3 +76,9 @@ The browser map uses Natural Earth 1:110m country boundaries from world-atlas (l
 The globe uses D3 Geo's orthographic projection. Drag to rotate, use the zoom controls or pinch, and select a saved job to center its city. A gold ring marks a job in your preferred city. Use the starred city button to find it. Keyboard users can focus the globe and use arrows and plus or minus.
 
 [Restart profile setup](https://fork-decisions-raycodee.tenderibex2048.chatgpt.site/workspace.html?reset) or choose Start over in the profile menu. Restart opens a blank draft. Finishing Priorities replaces browser-local profile preferences and preserves existing comparisons.
+
+## Fast analysis
+
+Instant is the default. Both AI modes first render a keyword comparison and keep it if refinement fails or the user edits the map. Optional Cloud AI sends up to 5,800 characters per posting and 500 characters of goals to the OpenAI Responses API via the authenticated Worker. The PDF file itself stays local. The Worker uses the OPENAI_API_KEY secret, never a browser key. Without this secret the cloud option is disabled. Follow-up chat still uses the on-device model.
+
+D1 tracks request counts, limited to 10 requests per account and 100 total per UTC day. These are request limits, not spending guarantees. Run node test_analysis.mjs for mocked cloud integration tests.
